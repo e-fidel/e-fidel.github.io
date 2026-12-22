@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinguaLearn | Grade 9 English</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">L</div>
+      <span>LinguaLearn</span>
+    </div>
+
+    <nav>
+      <button class="nav-button active" data-page="home">
+        ⌂ <span>Home</span>
+      </button>
+      <button class="nav-button" data-page="units">
+        ▦ <span>Units</span>
+      </button>
+      <button class="nav-button" data-page="progress">
+        ▤ <span>My Progress</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <span class="sidebar-dot"></span>
+      Grade 9 English
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <section id="home-page" class="page active">
+
+      <div class="topline">
+        <span>ENGLISH LEARNING PLATFORM</span>
+        <span class="grade-tag">GRADE 9</span>
+      </div>
+
+      <section class="welcome-banner">
+        <div>
+          <p class="eyebrow">WELCOME TO LINGUALEARN</p>
+          <h1>Learn English.<br>Explore the world.</h1>
+          <p>Improve your English skills through interactive lessons and activities.</p>
+          <button class="primary-button" data-open-unit="4">
+            Start Learning <span>→</span>
+          </button>
+        </div>
+
+        <div class="welcome-art">
+          <div class="art-circle"></div>
+          <div class="art-book">📖</div>
+          <div class="art-star">✦</div>
+        </div>
+      </section>
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR LEARNING PATH</p>
+          <h2>Featured Unit</h2>
+        </div>
+        <button class="text-button" data-page="units">View all units →</button>
+      </div>
+
+      <div class="featured-unit">
+        <div class="unit-number">UNIT 04</div>
+
+        <div class="featured-info">
+          <span class="active-label">● AVAILABLE NOW</span>
+          <h2>Family Life</h2>
+          <p>Discover family relationships, daily routines and responsibilities.</p>
+          <button class="primary-button" data-open-unit="4">
+            Explore Unit <span>→</span>
+          </button>
+        </div>
+
+        <div class="family-art">🏡</div>
+      </div>
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">GRADE 9 CURRICULUM</p>
+          <h2>Explore Units</h2>
+        </div>
+      </div>
+
+      <div id="home-unit-grid" class="unit-grid"></div>
+
+    </section>
+
+
+    <section id="units-page" class="page">
+
+      <div class="page-heading">
+        <p class="eyebrow">YOUR CURRICULUM</p>
+        <h1>All Units</h1>
+        <p>Explore the Grade 9 English learning units.</p>
+      </div>
+
+      <div id="all-unit-grid" class="unit-grid"></div>
+
+    </section>
+
+
+    <section id="progress-page" class="page">
+
+      <div class="page-heading">
+        <p class="eyebrow">YOUR LEARNING JOURNEY</p>
+        <h1>My Progress</h1>
+        <p>Track your learning activities and achievements.</p>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-icon">📚</div>
+        <h2>Your progress will appear here</h2>
+        <p>Complete the activities in Unit 4 to start tracking your learning.</p>
+        <button class="primary-button" data-open-unit="4">
+          Continue Learning →
+        </button>
+      </div>
+
+    </section>
+
+
+    <section id="unit-page" class="page">
+
+      <button class="back-button" data-page="units">
+        ← Back to Units
+      </button>
+
+      <div class="unit-hero">
+        <p class="eyebrow">GRADE 9 · UNIT 04</p>
+        <h1>Family Life</h1>
+        <p>Explore family relationships, daily routines and responsibilities.</p>
+      </div>
+
+
+      <div class="lesson-heading">
+        <div>
+          <p class="eyebrow">YOUR LESSON</p>
+          <h2>Let's get started!</h2>
+        </div>
+        <span class="lesson-badge">3 Learning Stages</span>
+      </div>
+
+      <article class="activity-card video-card">
+
+        <div class="activity-title">
+          <div class="activity-icon">▶</div>
+          <div>
+            <span class="step-label">STEP 01 · LISTENING / WATCHING</span>
+            <h3>Watch the Video</h3>
+          </div>
+        </div>
+
+        <p class="activity-description">
+          Watch the lesson video carefully. Pay attention to the characters,
+          family relationships and important details.
+        </p>
+
+        <div class="video-container">
+
+          <video id="family-video" preload="metadata" playsinline>
+            <source src="family-life.mp4" type="video/mp4">
+            <source src="https://eltarena.com/uploads/SUNUMLAR/9MEB4NEW/data/video2.mp4" type="video/mp4">
+            Your browser does not support video playback.
+          </video>
+
+          <button id="big-play" class="big-play" aria-label="Play video">
+            ▶
+          </button>
+
+        </div>
+
+        <div class="custom-controls">
+
+          <button id="play-button" class="control-button" aria-label="Play or pause">
+            ▶
+          </button>
+
+          <span id="current-time" class="time-label">0:00</span>
+
+          <input id="video-progress" class="video-progress" type="range" min="0" max="100" value="0" aria-label="Video progress">
+
+          <span id="duration" class="time-label">0:00</span>
+
+          <label class="volume-control">
+            <span>🔊</span>
+            <input id="volume-control" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+          </label>
+
+          <select id="speed-control" class="speed-control" aria-label="Playback speed">
+            <option value="0.5">0.5x</option>
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+
+          <button id="zoom-button" class="control-button" aria-label="Zoom video">
+            ⤢
+          </button>
+
+          <button id="fullscreen-button" class="control-button" aria-label="Fullscreen">
+            ⛶
+          </button>
+
+        </div>
+
+        <p id="video-message" class="video-message" aria-live="polite"></p>
+
+      </article>
+
+
+      <div class="lesson-heading activity-section-heading">
+        <div>
+          <p class="eyebrow">STAGE 02 · COMPREHENSION</p>
+          <h2>Test Your Knowledge</h2>
+        </div>
+      </div>
+
+
+      <article class="activity-card" id="listening-activity">
+
+        <div class="activity-title">
+          <div class="activity-icon">🎧</div>
+          <div>
+            <span class="step-label">ACTIVITY 01 · LISTENING</span>
+            <h3>Family Life Quiz</h3>
+          </div>
+        </div>
+
+        <p class="activity-description">
+          Choose the correct answer according to Mia's family album and the video.
+        </p>
+
+        <div class="question" data-question="l1" data-answer="Edinburgh">
+          <h4>1. Where does Henry live?</h4>
+          <label><input type="radio" name="l1" value="London"> London</label>
+          <label><input type="radio" name="l1" value="Edinburgh"> Edinburgh</label>
+          <label><input type="radio" name="l1" value="Manchester"> Manchester</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="question" data-question="l2" data-answer="Architect">
+          <h4>2. What is Henry's profession?</h4>
+          <label><input type="radio" name="l2" value="Psychologist"> Psychologist</label>
+          <label><input type="radio" name="l2" value="Architect"> Architect</label>
+          <label><input type="radio" name="l2" value="Digital marketer"> Digital marketer</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="question" data-question="l3" data-answer="Psychologist">
+          <h4>3. What does Miranda do?</h4>
+          <label><input type="radio" name="l3" value="She is a chef"> She is a chef.</label>
+          <label><input type="radio" name="l3" value="Psychologist"> She is a psychologist.</label>
+          <label><input type="radio" name="l3" value="She is a photographer"> She is a photographer.</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="question" data-question="l4" data-answer="Two years ago">
+          <h4>4. When did Rachel get a patent for her recipes?</h4>
+          <label><input type="radio" name="l4" value="Last year"> Last year</label>
+          <label><input type="radio" name="l4" value="Two years ago"> Two years ago</label>
+          <label><input type="radio" name="l4" value="Five years ago"> Five years ago</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="question" data-question="l5" data-answer="Digital marketer">
+          <h4>5. What is Claire's job?</h4>
+          <label><input type="radio" name="l5" value="Digital marketer"> Digital marketer</label>
+          <label><input type="radio" name="l5" value="Restaurant owner"> Restaurant owner</label>
+          <label><input type="radio" name="l5" value="Architect"> Architect</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="question" data-question="l6" data-answer="He helps his grandfather and takes care of farm animals">
+          <h4>6. What does Vincent do on the farm?</h4>
+          <label><input type="radio" name="l6" value="He works in a clinic"> He works in a clinic.</label>
+          <label><input type="radio" name="l6" value="He runs a restaurant"> He runs a restaurant.</label>
+          <label><input type="radio" name="l6" value="He helps his grandfather and takes care of farm animals"> He helps his grandfather and takes care of farm animals.</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <button class="primary-button" id="check-listening">
+          Check Answers
+        </button>
+
+        <p id="listening-feedback" class="section-feedback" aria-live="polite"></p>
+
+      </article>
+
+
+      <article class="activity-card" id="vocabulary-activity">
+
+        <div class="activity-title">
+          <div class="activity-icon">✎</div>
+          <div>
+            <span class="step-label">ACTIVITY 02 · VOCABULARY</span>
+            <h3>Fill in the Blanks</h3>
+          </div>
+        </div>
+
+        <p class="activity-description">
+          Complete the sentences with the correct words from the video.
+        </p>
+
+        <div class="fill-question" data-answer="architect">
+          <label>1. Henry is an <input class="blank-input" type="text" placeholder="Your answer">.</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="fill-question" data-answer="psychologist">
+          <label>2. Miranda works as a <input class="blank-input" type="text" placeholder="Your answer">.</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="fill-question" data-answer="restaurant">
+          <label>3. Rachel runs her own <input class="blank-input" type="text" placeholder="Your answer">.</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="fill-question" data-answer="patent">
+          <label>4. Rachel got a <input class="blank-input" type="text" placeholder="Your answer"> for her recipes.</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="fill-question" data-answer="marketer">
+          <label>5. Claire works as a digital <input class="blank-input" type="text" placeholder="Your answer">.</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <div class="fill-question" data-answer="farm">
+          <label>6. Vincent lives on a <input class="blank-input" type="text" placeholder="Your answer">.</label>
+          <p class="question-feedback"></p>
+        </div>
+
+        <button class="primary-button" id="check-vocabulary">
+          Check Answers
+        </button>
+
+        <p id="vocabulary-feedback" class="section-feedback" aria-live="polite"></p>
+
+      </article>
+
+
+      <article class="activity-card" id="writing-activity">
+
+        <div class="activity-title">
+          <div class="activity-icon">✍</div>
+          <div>
+            <span class="step-label">ACTIVITY 03 · WRITING</span>
+            <h3>Introduce a Family Member</h3>
+          </div>
+        </div>
+
+        <p class="activity-description">
+          Choose a family member from Mia's family or write about someone in your own family.
+          Describe their personality, job, daily routines and responsibilities.
+        </p>
+
+        <div class="writing-prompt">
+          <strong>Your task</strong>
+          <p>Write a paragraph of approximately 60–80 words. Use the Present Simple tense.</p>
+          <p><strong>Think about:</strong> Who is this person? What do they do? Where do they work or live? What are their daily responsibilities?</p>
+        </div>
+
+        <textarea id="writing-answer" rows="7" placeholder="My family member is..."></textarea>
+
+        <div class="writing-meta">
+          <span id="word-count">0 words</span>
+          <span>Suggested length: 60–80 words</span>
+        </div>
+
+        <button class="primary-button" id="check-writing">
+          Check My Writing
+        </button>
+
+        <div id="writing-feedback" class="writing-feedback" aria-live="polite"></div>
+
+      </article>
+
+
+      <div class="finish-lesson">
+        <h2>Ready to see your results?</h2>
+        <p>Complete all three activities and check your learning progress.</p>
+        <button class="primary-button" id="finish-lesson">
+          Finish Lesson →
+        </button>
+      </div>
+
+
+      <section id="results-section" class="results-section" hidden>
+
+        <div class="results-header">
+          <p class="eyebrow">YOUR LEARNING JOURNEY</p>
+          <h2>Lesson Completed!</h2>
+          <p>Here is your performance in Family Life.</p>
+        </div>
+
+        <div class="overall-score">
+          <span id="overall-score">0%</span>
+          <p>Overall Score</p>
+        </div>
+
+        <div class="result-breakdown">
+
+          <div class="result-row">
+            <span>Listening Quiz</span>
+            <strong id="listening-result">0 / 6</strong>
+          </div>
+
+          <div class="result-row">
+            <span>Fill in the Blanks</span>
+            <strong id="vocabulary-result">0 / 6</strong>
+          </div>
+
+          <div class="result-row">
+            <span>Writing</span>
+            <strong id="writing-result">0 / 5</strong>
+          </div>
+
+        </div>
+
+        <div id="final-feedback" class="final-feedback"></div>
+
+        <button class="primary-button" id="retry-lesson">
+          Try Again ↻
+        </button>
+
+        <button class="text-button" id="return-to-unit">
+          Return to Unit
+        </button>
+
+      </section>
+
+    </section>
+    <footer class="footer">
+      <span>LinguaLearn</span>
+      <span>Learn something new every day.</span>
+    </footer>
+
+  </main>
+
+  <script src="script.js"></script>
+
+</body>
+</html>

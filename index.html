@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Fidel</title>
+<meta name="description" content="9. sınıf İngilizce için etkileşimli ders sitesi: altyazılı videolar, oyunlar, anketler ve konuşma etkinlikleri.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15181f">
+<meta property="og:title" content="e-Fidel">
+<meta property="og:description" content="9. sınıf İngilizce için etkileşimli ders sitesi.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <a class="logo" href="#home" aria-label="e-Fidel ana sayfa"><span class="e">e</span><span class="dash">-</span>Fidel</a>
+    <div class="profile" id="profile" title="Profili düzenle">
+      <div class="avatar" id="avatar">Ö</div>
+      <div class="nm" id="pname">Öğrenci</div>
+      <div class="pr" id="pprog">ELT · 9. Sınıf</div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="themebox">
+      <div class="dots">
+        <button class="dot red" data-accent="red" title="Kırmızı vurgu" aria-label="Kırmızı vurgu"></button>
+        <button class="dot blue" data-accent="blue" title="Mavi vurgu" aria-label="Mavi vurgu"></button>
+        <button class="dot mode" id="modeBtn" title="Açık / koyu tema" aria-label="Açık / koyu tema"></button>
+      </div>
+      <span id="footer">© e-Fidel 2026</span>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <button class="iconbtn" id="menuBtn" aria-label="Menü">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="topright" id="topright"></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script src="data/site.js"></script>
+<script src="data/dictionary.js"></script>
+<script src="data/linguapulse.js"></script>
+<script src="subtitles/digital-story-1.js"></script>
+<script src="js/app.js"></script>
+<script src="js/live.js"></script>
+<script src="js/player.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/activities.js"></script>
+<script src="js/linguapulse.js"></script>
+<script src="js/foodboard.js"></script>
+<script>App.start();</script>
+</body>
+</html>

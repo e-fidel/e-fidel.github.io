@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Örnek Materyal — Country & Nationality</title>
+<style>
+  /* Şablon: kendi etkinliğinizi bu dosyayı kopyalayarak yapabilirsiniz.
+     Tek bir .html dosyası olsun (CSS ve JS içinde). e-Fidel bunu sayfaya gömer. */
+  body{font-family:system-ui,Segoe UI,Roboto,sans-serif;margin:0;padding:24px;background:#f6f7fb;color:#1d2433}
+  h1{font-size:20px;margin:0 0 4px} p{margin:0 0 18px;color:#5b6475}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+  button{font:inherit;padding:12px;border-radius:10px;border:2px solid #dde2ee;background:#fff;cursor:pointer}
+  button.sel{border-color:#4a8cff;background:#eef4ff}
+  button.ok{border-color:#21c08b;background:#e7f9f2;cursor:default}
+  button.bad{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .score{margin-top:16px;font-weight:600}
+</style>
+</head>
+<body>
+  <h1>Match the country with the nationality</h1>
+  <p>Önce bir ülkeye, sonra milliyete tıkla. (Bu, sınıfınızın materyalleri için örnek şablondur.)</p>
+  <div class="grid" id="g"></div>
+  <div class="score" id="s"></div>
+<script>
+  const pairs=[["Türkiye","Turkish"],["Japan","Japanese"],["Spain","Spanish"],["Germany","German"],["Brazil","Brazilian"]];
+  const left=pairs.map(p=>p[0]), right=pairs.map(p=>p[1]).sort(()=>Math.random()-.5);
+  const g=document.getElementById('g'); let pick=null, done=0;
+  left.forEach((c,i)=>{ const a=document.createElement('button'); a.textContent=c; a.dataset.k=c; g.appendChild(a);
+    const b=document.createElement('button'); b.textContent=right[i]; b.dataset.v=right[i]; g.appendChild(b); });
+  g.addEventListener('click',e=>{ const t=e.target; if(t.tagName!=='BUTTON'||t.classList.contains('ok'))return;
+    if(t.dataset.k){ document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); pick=t; t.classList.add('sel'); return; }
+    if(!pick) return;
+    if(pairs.find(p=>p[0]===pick.dataset.k)[1]===t.dataset.v){ pick.className='ok'; t.className='ok'; done++; pick=null;
+      document.getElementById('s').textContent = done===pairs.length ? '🎉 Well done!' : done+' / '+pairs.length;
+    } else { t.classList.add('bad'); setTimeout(()=>t.classList.remove('bad'),300); }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spud Race · Animals and Their Homes in Danger</title>
+<style>
+:root{--y:#f9c74f;--y2:#f8b931;--ink:#1f2937;--mut:#6b7280;--teal:#0e8a95;--red:#e63946;--green:#22a559;--card:#fff;--bg:#f4f1ea;--font:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+.hide{display:none!important}
+
+/* ---------- preview ---------- */
+.band{background:var(--y);text-align:center;padding:18px 12px 14px;border-bottom:3px solid #e9a92a}
+.band h1{margin:0;font-size:30px;letter-spacing:1px;font-weight:900;text-transform:uppercase}
+.band p{margin:4px 0 0;font-size:16px}
+.prev{display:grid;grid-template-columns:260px 1fr;gap:18px;padding:18px;max-width:1500px;margin:0 auto}
+.info{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);align-self:start;position:sticky;top:12px}
+.info .hd{background:var(--teal);color:#fff;font-weight:800;font-size:19px;padding:12px;text-align:center}
+.info .bd{padding:14px;text-align:center;font-size:14px;color:var(--mut)}
+.info .meta{color:#c8891a;font-weight:700;margin-bottom:8px}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:10px;padding:12px;font-size:18px;font-weight:800;color:#fff;margin-top:10px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.b-red{background:#c0392b}.b-blue{background:#1f6fb2}.b-green{background:var(--green)}.b-gray{background:#9ca3af}
+.cards{columns:5 220px;column-gap:14px}
+.qc{break-inside:avoid;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:14px;overflow:hidden;cursor:pointer;transition:transform .15s}
+.qc:hover{transform:translateY(-2px)}
+.qc img{width:100%;display:block}
+.qc .q{padding:12px 12px 4px;text-align:center;font-size:15.5px;line-height:1.35}
+.qc .pt{padding:4px 12px 10px;font-size:12px;color:#e3a21a;font-weight:800}
+
+/* ---------- modal ---------- */
+.mbg{position:fixed;inset:0;background:rgba(20,20,30,.6);display:grid;place-items:center;z-index:40;padding:16px}
+.modal{background:#fff;border-radius:20px;width:min(720px,100%);max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mh{background:linear-gradient(135deg,#ffd36b,#f6a623);padding:18px 22px;display:flex;align-items:center;gap:14px}
+.mh h2{margin:0;font-size:28px;font-weight:900}
+.mh p{margin:2px 0 0}
+.mb{padding:18px 22px}
+.lbl{font-weight:800;margin:12px 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.5px;color:#92400e}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid #e5e7eb;background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;font-size:15px}
+.chip.on{border-color:#f59e0b;background:#fff7e6;color:#b45309}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tin{display:flex;align-items:center;gap:8px;border:2px solid #eee;border-radius:12px;padding:6px 10px}
+.tin input{border:0;font:inherit;font-weight:700;font-size:15px;width:100%;outline:none;background:transparent}
+
+/* ---------- game ---------- */
+.game{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(#bde3a5,#8fcd78)}
+.gtop{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.85);border-bottom:2px solid rgba(0,0,0,.06);flex-wrap:wrap}
+.gtop .t{font-weight:900;font-size:20px}
+.gtop .sp{flex:1}
+.tbtn{border:0;background:#fff;border-radius:10px;padding:8px 12px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.15);font-size:14px}
+.turn{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:4px 14px 4px 4px;font-weight:900;font-size:17px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.track{padding:14px;display:flex;flex-direction:column;gap:10px}
+.lane{display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center}
+.lane .who{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:6px 10px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.12);border:3px solid transparent}
+.lane.cur .who{border-color:#f59e0b;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(245,158,11,.35)}}
+.who small{display:block;font-weight:700;color:var(--mut);font-size:12px}
+.road{position:relative;display:grid;gap:4px;background:#6b4f2a;border-radius:14px;padding:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.tile{height:46px;border-radius:8px;background:#e9d3a3;display:grid;place-items:center;font-size:12px;font-weight:800;color:#8a6a33;position:relative}
+.tile:nth-child(odd){background:#f1dfb6}
+.tile.start{background:#fff;color:#111}
+.tile.fin{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/16px 16px;color:transparent}
+.tile.bonus{background:#fff3b0;color:#b45309;font-size:16px}
+.tile.trap{background:#5a3d1c;color:#f8d7a1;font-size:16px}
+.tok{position:absolute;top:2px;width:52px;height:52px;transition:left .22s ease;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.tok.hop{animation:hop .22s}
+@keyframes hop{50%{transform:translateY(-14px)}}
+.pick{margin:0 14px 14px;background:rgba(255,255,255,.9);border-radius:16px;padding:12px}
+.pick h3{margin:0 0 10px;font-size:17px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pc{border:0;border-radius:12px;overflow:hidden;background:#fff;padding:0;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.15);aspect-ratio:4/3}
+.pc img{width:100%;height:100%;object-fit:cover;display:block}
+.pc b{position:absolute;left:6px;top:6px;background:#f59e0b;color:#fff;border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center;font-size:15px}
+.pc.used{opacity:.35;filter:grayscale(1);pointer-events:none}
+.pc.used::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:40px;color:#fff;font-weight:900;text-shadow:0 2px 4px #000}
+
+/* question overlay */
+.qov{position:fixed;inset:0;background:rgba(15,23,42,.75);z-index:30;display:grid;place-items:center;padding:14px}
+.qbox{background:#fff;border-radius:22px;width:min(1100px,100%);max-height:96vh;overflow:auto;display:grid;grid-template-columns:1.1fr 1fr;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.qbox .im{background:#000;display:grid;place-items:center;min-height:300px}
+.qbox .im img{width:100%;height:100%;object-fit:contain;max-height:70vh}
+.qbox .side{padding:22px;display:flex;flex-direction:column;gap:14px}
+.qtag{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:#b45309;background:#fff7e6;border-radius:999px;padding:4px 12px 4px 4px;align-self:flex-start}
+.qtext{font-size:clamp(22px,2.6vw,34px);font-weight:800;line-height:1.25}
+.timer{font-size:26px;font-weight:900;color:#0e8a95}
+.timer.low{color:var(--red);animation:pulse 1s infinite}
+.hint{background:#f0fdf4;border:2px dashed #86efac;border-radius:12px;padding:10px 12px;font-size:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.acts .bigbtn{flex:1;margin:0;min-width:150px;font-size:20px;padding:14px}
+.dicebox{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+.die{width:110px;height:110px;background:#fff;border-radius:22px;border:4px solid #111;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:12px;box-shadow:0 6px 0 #111}
+.die i{width:20px;height:20px;border-radius:50%;background:#111;place-self:center;visibility:hidden}
+.die.rolling{animation:roll .12s linear infinite}
+@keyframes roll{0%{transform:rotate(0)}50%{transform:rotate(12deg) scale(1.05)}100%{transform:rotate(-12deg)}}
+
+/* toast + win */
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:14px;font-weight:800;font-size:18px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.win{text-align:center}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:16px 0}
+.podium div{background:#fff7e6;border-radius:14px 14px 0 0;padding:10px;width:150px;font-weight:900}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:70;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-width:900px){.prev{grid-template-columns:1fr}.info{position:static}.qbox{grid-template-columns:1fr}.lane{grid-template-columns:1fr}.tile{height:34px;font-size:10px}.tok{width:38px;height:38px}}
+</style>
+</head>
+<body>
+
+<section id="preview">
+  <div class="band"><h1>Game Preview</h1><p>Animals and their homes in danger</p></div>
+  <div class="prev">
+    <aside class="info">
+      <div class="hd">Spud Race · Theme 7</div>
+      <div class="bd">
+        <div class="meta">🇬🇧 English · ❓ <span id="qcount">16</span> questions</div>
+        Endangered animals · 9th grade<br>Reading: <i>Animals and Their Homes in Danger</i>
+        <button class="bigbtn b-red" id="playBtn">▶ Play</button>
+        <button class="bigbtn b-blue" id="studyBtn">📖 Study</button>
+        <p style="margin:12px 0 0;font-size:12.5px">Takımlar zar atarak yarışır. Sorular açık uçlu: doğru cevaba öğretmen karar verir.</p>
+      </div>
+    </aside>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section id="game" class="game hide">
+  <div class="gtop">
+    <span class="t">🥔 Spud Race</span>
+    <span class="turn" id="turn"></span>
+    <span class="sp"></span>
+    <button class="tbtn" id="undoBtn" title="Son hamleyi geri al">↶ Geri al</button>
+    <button class="tbtn" id="soundBtn">🔊</button>
+    <button class="tbtn" id="fsBtn">⛶ Tam ekran</button>
+    <button class="tbtn" id="endBtn">🏁 Bitir</button>
+  </div>
+  <div class="track" id="track"></div>
+  <div class="pick"><h3 id="pickTitle">Pick a question</h3><div class="pgrid" id="pgrid"></div></div>
+</section>
+
+<div id="layer"></div>
+
+<script>
+/* =================== İÇERİK =================== */
+const QUESTIONS = [
+  { q: 'What could be the meaning of “deforestation”?', img: 'img/q01.jpg', a: 'Cutting down or destroying forests, so the trees (and animals’ homes) disappear.' },
+  { q: 'What does “survive” mean in the text?', img: 'img/q02.jpg', a: 'To stay alive / to continue to live.' },
+  { q: 'What does “threats” mean in the sentence “Marine animals face serious threats”?', img: 'img/q03.jpg', a: 'Dangers — things that can harm or kill them.' },
+  { q: 'Why are tigers in danger?', img: 'img/q04.jpg', a: 'Their jungles are getting smaller because of deforestation, and illegal hunting takes away their food.' },
+  { q: 'What may happen when tigers do not have enough food?', img: 'img/q05.jpg', a: 'They become weak, they can’t breed or care for their young, and their population falls.' },
+  { q: 'Why do penguins have difficulty finding food?', img: 'img/q06.jpg', a: 'Climate change melts the ice, so they have to travel very far to find food.' },
+  { q: 'Why is hiding their chicks in rocky areas not enough to protect some penguins?', img: 'img/q07.jpg', a: 'Rocky areas do not give complete safety — the chicks can still be in danger.' },
+  { q: 'How does noise from ships affect whales?', img: 'img/q08.jpg', a: 'It creates difficulties for them (e.g. communicating and finding their way).' },
+  { q: 'Why do people hunt great white sharks?', img: 'img/q09.jpg', a: 'For some of their body parts; overfishing stops their population from growing.' },
+  { q: 'What do many organisations do to help injured wildlife?', img: 'img/q10.jpg', a: 'They donate money to build shelters for injured animals.' },
+  { q: 'What can we understand from the sentence “Without enough to eat, their population falls”?', img: 'img/q11.jpg', a: 'If animals can’t find enough food, their numbers go down.' },
+  { q: 'Why do penguins travel long distances?', img: 'img/q12.jpg', a: 'Because the ice is melting and they must go far to find food.' },
+  { q: 'What do scientists do to protect endangered animals?', img: 'img/q13.jpg', a: 'They make conservation plans/programmes and share ideas with local people.' },
+  { q: 'Why do whales have problems in the sea?', img: 'img/q14.jpg', a: 'Noise from ships, sea pollution, and fishing nets that catch them.' },
+  { q: 'What is one danger of sea pollution?', img: 'img/q15.jpg', a: 'It harms the health of marine animals (e.g. they eat plastic).' },
+  { q: 'What can students do to help endangered animals?', img: 'img/q16.jpg', a: 'Open answer — e.g. learn more, reduce pollution, recycle, volunteer, tell others.' }
+];
+const POINTS = 15;
+const COLORS = [['#e63946', 'Tigers'], ['#1d7ed6', 'Whales'], ['#22a559', 'Turtles'], ['#8e44ad', 'Penguins'], ['#f08c00', 'Pandas'], ['#0e8a95', 'Sharks']];
+
+/* =================== yardımcılar =================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const potato = (color, size = 52) => `<svg viewBox="0 0 60 60" width="${size}" height="${size}" aria-hidden="true">
+  <ellipse cx="30" cy="33" rx="21" ry="24" fill="#d9a55b" stroke="#8a5a24" stroke-width="2.5"/>
+  <circle cx="18" cy="44" r="2" fill="#b07a36"/><circle cx="41" cy="22" r="1.6" fill="#b07a36"/><circle cx="40" cy="46" r="1.4" fill="#b07a36"/>
+  <rect x="9" y="15" width="42" height="7" rx="3.5" fill="${color}"/><path d="M49 18 l8 -4 l-2 8 z" fill="${color}"/>
+  <circle cx="23" cy="31" r="5.5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="37" cy="31" r="5.5" fill="#fff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="24" cy="32" r="2.4" fill="#222"/><circle cx="38" cy="32" r="2.4" fill="#222"/>
+  <path d="M22 41 q8 8 16 0" fill="#7a2f22" stroke="#222" stroke-width="1.5"/></svg>`;
+let sound = true, actx = null;
+function beep(f = 440, d = 0.08, type = 'square', v = 0.05) {
+  if (!sound) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(actx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d); o.stop(actx.currentTime + d); } catch (e) {}
+}
+function toast(msg, ms = 1800) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
+function confetti() { for (let i = 0; i < 120; i++) { const c = document.createElement('i'); c.className = 'conf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = COLORS[i % 6][0];
+  c.style.animationDuration = 2 + Math.random() * 2.5 + 's'; c.style.animationDelay = Math.random() * .8 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 5000); } }
+const store = { get(k, d) { try { const v = localStorage.getItem('spud7:' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('spud7:' + k, JSON.stringify(v)); } catch (e) {} } };
+
+/* =================== önizleme =================== */
+$('#qcount').textContent = QUESTIONS.length;
+$('#cards').innerHTML = QUESTIONS.map((q, i) => `<div class="qc" data-i="${i}"><img src="${q.img}" alt="" loading="lazy"><div class="q">${esc(q.q)}</div><div class="pt">✔ ${POINTS}</div></div>`).join('');
+$('#cards').onclick = e => { const c = e.target.closest('.qc'); if (c) studyCard(+c.dataset.i); };
+function studyCard(i) {
+  const q = QUESTIONS[i];
+  modal(`<div class="mh">${potato('#f59e0b', 46)}<div><h2>Question ${i + 1}</h2><p>Study mode</p></div></div>
+    <div class="mb"><img src="${q.img}" alt="" style="width:100%;border-radius:12px;max-height:50vh;object-fit:cover"><p style="font-size:22px;font-weight:800">${esc(q.q)}</p>
+    <div class="hint">💡 <b>Model answer:</b> ${esc(q.a)}</div>
+    <div style="display:flex;gap:10px;margin-top:14px">${i > 0 ? '<button class="bigbtn b-gray" data-pv>←</button>' : ''}<button class="bigbtn b-blue" data-cl>Close</button>${i < QUESTIONS.length - 1 ? '<button class="bigbtn b-gray" data-nx>→</button>' : ''}</div></div>`,
+    (m, close) => { m.querySelector('[data-cl]').onclick = close; const p = m.querySelector('[data-pv]'), n = m.querySelector('[data-nx]');
+      if (p) p.onclick = () => { close(); studyCard(i - 1); }; if (n) n.onclick = () => { close(); studyCard(i + 1); }; });
+}
+$('#studyBtn').onclick = () => studyCard(0);
+
+function modal(html, mount) {
+  const bg = document.createElement('div'); bg.className = 'mbg'; bg.innerHTML = `<div class="modal">${html}</div>`;
+  $('#layer').appendChild(bg); const close = () => bg.remove();
+  bg.addEventListener('click', e => { if (e.target === bg) close(); }); mount && mount(bg.firstChild, close); return close;
+}
+
+/* =================== kurulum =================== */
+let S = null;
+$('#playBtn').onclick = () => { try { window.frameElement && window.frameElement.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} setup(); };
+function setup() {
+  const saved = store.get('game', null);
+  let n = 4, len = 20, timer = 0;
+  const names = store.get('names', COLORS.map(c => c[1]));
+  modal(`<div class="mh">${potato('#e63946', 56)}<div><h2>Spud Race</h2><p>Animals and Their Homes in Danger · ${QUESTIONS.length} questions</p></div></div>
+    <div class="mb">
+      ${saved && !saved.ended ? '<button class="bigbtn b-green" id="resume" style="margin:0 0 6px">⟳ Devam et (kaldığınız oyun)</button>' : ''}
+      <div class="lbl">Number of teams</div><div class="chips" id="nT">${[2, 3, 4, 5, 6].map(k => `<button class="chip ${k === n ? 'on' : ''}" data-n="${k}">${k}</button>`).join('')}</div>
+      <div class="lbl">Team names</div><div class="teams" id="tNames"></div>
+      <div class="lbl">Race length</div><div class="chips" id="nL">${[[15, 'Short · 15'], [20, 'Normal · 20'], [25, 'Long · 25']].map(([k, t]) => `<button class="chip ${k === len ? 'on' : ''}" data-l="${k}">${t}</button>`).join('')}</div>
+      <div class="lbl">Answer timer</div><div class="chips" id="nTm">${[[0, 'Off'], [30, '30 s'], [60, '60 s']].map(([k, t]) => `<button class="chip ${k === timer ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:700"><input type="checkbox" id="fsOn" checked style="width:20px;height:20px"> Tam ekranda başla (projeksiyon için önerilir)</label>
+      <p style="color:#6b7280;font-size:14px;margin:10px 0 0">⭐ kareleri +2 ilerletir, 🕳 kareleri −2 geri götürür. İlk bitişe ulaşan ya da sorular bittiğinde en önde olan takım kazanır.</p>
+      <button class="bigbtn b-red" id="go" style="font-size:22px;padding:16px">▶ Start the race!</button>
+    </div>`, (m, close) => {
+    const drawNames = () => { m.querySelector('#tNames').innerHTML = Array.from({ length: n }, (_, i) => `<label class="tin">${potato(COLORS[i][0], 34)}<input maxlength="16" value="${esc(names[i] || COLORS[i][1])}" data-ti="${i}"></label>`).join('');
+      m.querySelectorAll('[data-ti]').forEach(inp => inp.oninput = () => { names[+inp.dataset.ti] = inp.value; }); };
+    drawNames();
+    m.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { n = +b.dataset.n; m.querySelectorAll('[data-n]').forEach(x => x.classList.toggle('on', x === b)); drawNames(); });
+    m.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { len = +b.dataset.l; m.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('on', x === b)); });
+    m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { timer = +b.dataset.t; m.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b)); });
+    const rs = m.querySelector('#resume'); if (rs) rs.onclick = () => { close(); S = saved; startGame(); };
+    m.querySelector('#go').onclick = () => {
+      if (m.querySelector('#fsOn').checked && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      try { window.frameElement && window.frameElement.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+      store.set('names', names);
+      S = { N: len, timer, turn: 0, used: [], history: [], ended: false,
+        teams: Array.from({ length: n }, (_, i) => ({ name: (names[i] || COLORS[i][1]).trim() || COLORS[i][1], color: COLORS[i][0], pos: 0, pts: 0 })),
+        bonus: specials(len, 'b'), trap: specials(len, 't') };
+      close(); startGame();
+    };
+  });
+}
+function specials(N, k) { return k === 'b' ? [Math.round(N * .22), Math.round(N * .62)] : [Math.round(N * .42), Math.round(N * .82)]; }
+
+/* =================== oyun =================== */
+function startGame() {
+  $('#preview').classList.add('hide'); $('#game').classList.remove('hide');
+  drawTrack(); drawPick(); drawTurn(); save();
+}
+const save = () => store.set('game', S);
+function drawTrack() {
+  $('#track').innerHTML = S.teams.map((t, i) => `<div class="lane ${i === S.turn && !S.ended ? 'cur' : ''}" data-lane="${i}">
+    <div class="who">${potato(t.color, 40)}<div>${esc(t.name)}<small>${t.pts} pts · ${t.pos}/${S.N}</small></div></div>
+    <div class="road" style="grid-template-columns:repeat(${S.N + 1},1fr)">${Array.from({ length: S.N + 1 }, (_, k) => {
+      const cls = k === 0 ? 'start' : k === S.N ? 'fin' : S.bonus.includes(k) ? 'bonus' : S.trap.includes(k) ? 'trap' : '';
+      return `<div class="tile ${cls}">${k === 0 ? 'START' : k === S.N ? '' : cls === 'bonus' ? '⭐' : cls === 'trap' ? '🕳' : k}</div>`; }).join('')}
+      <div class="tok" data-tok="${i}">${potato(t.color)}</div></div></div>`).join('');
+  S.teams.forEach((t, i) => placeTok(i, t.pos, false));
+}
+function placeTok(i, pos, hop = true) {
+  const lane = $(`[data-lane="${i}"]`), road = lane.querySelector('.road'), tiles = road.querySelectorAll('.tile'), tok = lane.querySelector('.tok');
+  const tile = tiles[Math.max(0, Math.min(S.N, pos))]; const w = tok.offsetWidth;
+  tok.style.left = (tile.offsetLeft + tile.offsetWidth / 2 - w / 2) + 'px'; tok.style.top = (tile.offsetTop + tile.offsetHeight / 2 - w / 2 - 6) + 'px';
+  if (hop) { tok.classList.remove('hop'); void tok.offsetWidth; tok.classList.add('hop'); }
+}
+addEventListener('resize', () => { if (S && !$('#game').classList.contains('hide')) S.teams.forEach((t, i) => placeTok(i, t.pos, false)); });
+function drawTurn() {
+  const t = S.teams[S.turn];
+  $('#turn').innerHTML = S.ended ? '🏁 Game over' : `${potato(t.color, 34)} ${esc(t.name)}${/s$/i.test(t.name) ? "'" : "'s"} turn`;
+  $('#pickTitle').textContent = S.ended ? 'Game over' : `${t.name}: pick a question (${QUESTIONS.length - S.used.length} left)`;
+  document.querySelectorAll('.lane').forEach((l, i) => l.classList.toggle('cur', i === S.turn && !S.ended));
+}
+function drawPick() {
+  $('#pgrid').innerHTML = QUESTIONS.map((q, i) => `<button class="pc ${S.used.includes(i) ? 'used' : ''}" data-q="${i}" aria-label="Question ${i + 1}"><img src="${q.img}" alt=""><b>${i + 1}</b></button>`).join('');
+  $('#pgrid').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { if (!S.ended) ask(+b.dataset.q); });
+}
+
+let tmr = null;
+function ask(i) {
+  beep(660, .06); const q = QUESTIONS[i], team = S.teams[S.turn];
+  const ov = document.createElement('div'); ov.className = 'qov';
+  ov.innerHTML = `<div class="qbox"><div class="im"><img src="${q.img}" alt=""></div><div class="side">
+    <span class="qtag">${potato(team.color, 34)} ${esc(team.name)} · Question ${i + 1} · ✔ ${POINTS}</span>
+    <div class="qtext">${esc(q.q)}</div>
+    ${S.timer ? `<div class="timer" id="tm">${S.timer}</div>` : ''}
+    <button class="tbtn" id="hintBtn" style="align-self:flex-start">💡 Show model answer (teacher)</button>
+    <div class="hint hide" id="hint">${esc(q.a)}</div>
+    <div class="acts" id="acts"><button class="bigbtn b-green" id="ok">✓ Correct</button><button class="bigbtn" style="background:var(--red)" id="no">✗ Wrong</button></div>
+    <button class="tbtn" id="back" style="align-self:flex-end;font-size:13px">↩ Başka soru seç</button>
+  </div></div>`;
+  $('#layer').appendChild(ov);
+  ov.querySelector('#hintBtn').onclick = () => ov.querySelector('#hint').classList.toggle('hide');
+  ov.querySelector('#back').onclick = () => { clearInterval(tmr); ov.remove(); };
+  if (S.timer) { let left = S.timer; const el = ov.querySelector('#tm'); clearInterval(tmr);
+    tmr = setInterval(() => { left--; el.textContent = Math.max(0, left); el.classList.toggle('low', left <= 5); if (left <= 5 && left > 0) beep(880, .05); if (left <= 0) { clearInterval(tmr); beep(200, .4, 'sawtooth'); el.textContent = "⏰ Time's up!"; } }, 1000); }
+  ov.querySelector('#no').onclick = () => { clearInterval(tmr); beep(180, .25, 'sawtooth');
+    S.history.push(snap()); S.used.push(i); ov.remove(); toast(`✗ ${team.name}: no move this time`); nextTurn(); };
+  ov.querySelector('#ok').onclick = () => { clearInterval(tmr); beep(880, .1, 'triangle'); beep(1175, .15, 'triangle');
+    S.history.push(snap()); S.used.push(i); team.pts += POINTS; ov.querySelector('#back').remove();
+    ov.querySelector('#acts').outerHTML = `<div class="dicebox"><div class="die" id="die">${'<i></i>'.repeat(9)}</div><button class="bigbtn b-red" id="roll" style="font-size:24px;padding:16px 30px;width:auto">🎲 Roll the dice!</button></div>`;
+    showDie(ov.querySelector('#die'), 1);
+    ov.querySelector('#roll').onclick = () => rollDice(ov, team); };
+}
+const snap = () => JSON.parse(JSON.stringify({ teams: S.teams, turn: S.turn, used: S.used, ended: S.ended }));
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+function showDie(d, n) { d.querySelectorAll('i').forEach((p, k) => p.style.visibility = PIPS[n].includes(k) ? 'visible' : 'hidden'); }
+function rollDice(ov, team) {
+  const btn = ov.querySelector('#roll'), d = ov.querySelector('#die'); btn.disabled = true; d.classList.add('rolling');
+  let k = 0; const iv = setInterval(() => { showDie(d, 1 + Math.floor(Math.random() * 6)); beep(300 + Math.random() * 300, .03); if (++k > 14) {
+    clearInterval(iv); d.classList.remove('rolling'); const n = 1 + Math.floor(Math.random() * 6); showDie(d, n); beep(990, .15, 'triangle');
+    btn.textContent = `${team.name} moves ${n}!`; setTimeout(() => { ov.remove(); move(S.turn, n); }, 900); } }, 70);
+}
+function move(i, steps, after) {
+  const t = S.teams[i]; const dir = Math.sign(steps); let left = Math.abs(steps);
+  const step = () => {
+    if (left <= 0 || (dir > 0 && t.pos >= S.N) || (dir < 0 && t.pos <= 0)) return landed(i, after);
+    t.pos += dir; left--; placeTok(i, t.pos); beep(dir > 0 ? 520 + t.pos * 10 : 260, .05); drawTrackInfo(); setTimeout(step, 260);
+  };
+  step();
+}
+function drawTrackInfo() { S.teams.forEach((t, i) => { const s = $(`[data-lane="${i}"] .who small`); if (s) s.textContent = `${t.pts} pts · ${t.pos}/${S.N}`; }); }
+function landed(i, after) {
+  const t = S.teams[i];
+  if (t.pos >= S.N) { save(); return finish(i); }
+  if (!after && S.bonus.includes(t.pos)) { toast('⭐ Bonus! +2'); return setTimeout(() => move(i, 2, true), 700); }
+  if (!after && S.trap.includes(t.pos)) { toast('🕳 Oops! −2'); return setTimeout(() => move(i, -2, true), 700); }
+  nextTurn();
+}
+function nextTurn() {
+  drawPick();
+  if (S.used.length >= QUESTIONS.length) { save(); return finish(null); }
+  S.turn = (S.turn + 1) % S.teams.length; drawTurn(); drawTrackInfo(); save();
+}
+function finish(winner) {
+  S.ended = true; save(); drawTurn(); confetti(); beep(523, .15, 'triangle'); setTimeout(() => beep(659, .15, 'triangle'), 160); setTimeout(() => beep(784, .3, 'triangle'), 320);
+  const order = S.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.pos - a.pos || b.pts - a.pts);
+  const w = winner != null ? S.teams[winner] : order[0];
+  modal(`<div class="mh" style="justify-content:center">${potato(w.color, 64)}<div><h2>${esc(w.name)} win${/s$/i.test(w.name) ? '' : 's'}! 🏆</h2><p>${winner != null ? 'First to the finish line!' : 'All questions answered — furthest team wins!'}</p></div></div>
+    <div class="mb win"><div class="podium">${order.slice(0, 3).map((t, k) => `<div style="height:${[150, 115, 90][k]}px">${potato(t.color, 40)}<br>${['🥇', '🥈', '🥉'][k]} ${esc(t.name)}<br><small>${t.pos}/${S.N} · ${t.pts} pts</small></div>`).join('')}</div>
+    <button class="bigbtn b-red" id="again">▶ Play again</button><button class="bigbtn b-gray" id="toPrev">← Game preview</button></div>`, (m, close) => {
+    m.querySelector('#again').onclick = () => { close(); setup(); };
+    m.querySelector('#toPrev').onclick = () => { close(); $('#game').classList.add('hide'); $('#preview').classList.remove('hide'); };
+  });
+}
+$('#undoBtn').onclick = () => { const h = S && S.history.pop(); if (!h) return toast('Geri alınacak hamle yok'); Object.assign(S, h); drawTrack(); drawPick(); drawTurn(); save(); toast('↶ Son hamle geri alındı'); };
+$('#soundBtn').onclick = e => { sound = !sound; e.target.textContent = sound ? '🔊' : '🔇'; };
+$('#fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => toast('Tam ekran kullanılamıyor')); };
+$('#endBtn').onclick = () => { if (!S || S.ended) return; modal(`<div class="mb"><h2 style="margin-top:0">Oyunu bitir?</h2><p>En önde olan takım kazanır.</p><div style="display:flex;gap:10px"><button class="bigbtn b-gray" data-x>Vazgeç</button><button class="bigbtn b-red" data-ok>Bitir</button></div></div>`,
+  (m, close) => { m.querySelector('[data-x]').onclick = close; m.querySelector('[data-ok]').onclick = () => { close(); finish(null); }; }); };
+</script>
+</body>
+</html>
