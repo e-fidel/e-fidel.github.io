@@ -46,6 +46,7 @@
   .friend p{font-size:18px;font-weight:600}
   .line{min-height:60px;padding:8px;border:2px dashed var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
   .line.ok{border:2px solid var(--ok);background:var(--ok-soft)}
+  .again{font-size:18px;font-weight:600;margin-bottom:12px}
   .count{color:var(--muted);font-size:14px;margin-bottom:10px}
   .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
   .btn{min-height:48px;padding:10px 20px;border:2px solid var(--line);border-radius:12px;background:var(--panel);font-weight:600}
@@ -59,6 +60,30 @@
   .role input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:#1565c0}
   .hidden{color:var(--muted)}
   .time{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;min-width:84px;text-align:center}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:14px;color:var(--muted)}
+  .chip{min-height:40px;padding:6px 14px;border:2px solid var(--line);border-radius:20px;background:var(--panel);font-size:14px;font-weight:600;color:var(--text)}
+  .chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+  .notr .tr,.notr .trl{display:none}
+  .w{cursor:pointer;border-radius:5px;padding:0 1px}
+  .w:hover{text-decoration:underline;text-underline-offset:4px}
+  .w.now,.key.now{background:#ffd60a;color:#111}
+  .nohl .w.now{background:none;color:inherit}
+  .nohl .key.now{background:var(--soft);color:inherit}
+  .trl{color:var(--muted);font-size:14px;margin-top:2px}
+  .say{min-width:40px;min-height:40px;border:0;background:none;font-size:18px;border-radius:10px;vertical-align:middle}
+  .say:hover{background:var(--line)}
+  .sub{margin:10px 0;padding:14px 16px;border-radius:12px;background:#0b0d12;color:#fff;text-align:center;font-weight:600;font-size:19px;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+  .sub .trl{color:#cfe3ff;font-weight:500;font-size:15px}
+  .keys{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+  .key{min-height:40px;padding:6px 14px;border:2px solid var(--line);border-radius:10px;background:var(--soft);font-weight:600}
+  .dict{position:absolute;z-index:9;width:min(340px,calc(100vw - 24px));background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:16px}
+  .dict .wd{font-size:23px;font-weight:700;padding-right:36px}
+  .dict .pos{font-size:13px;color:var(--muted)}
+  .dict .mean{font-size:18px;font-weight:600;color:var(--accent);margin:4px 0 8px}
+  .dict .ex{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:14px}
+  .dict .ex span{color:var(--muted)}
+  .dict .bar{margin-top:12px;gap:8px} .dict .btn{min-height:42px;padding:6px 14px;font-size:14px}
+  .dict .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;font-size:22px}
   @media(max-width:640px){body{padding:12px 12px 0}.panel{padding:16px}.roles{grid-template-columns:1fr}.steps{gap:5px}.steps button{font-size:12px;padding:4px}.msg{max-width:92%}}
 </style>
 </head>
@@ -66,8 +91,10 @@
 <div class="wrap">
   <h1>First Day at School</h1>
   <nav class="steps" id="steps" aria-label="Activities"></nav>
+  <div class="tools" id="tools" lang="tr"></div>
   <main class="panel" id="panel"></main>
 </div>
+<script src="../data/dictionary.js"></script>
 <script>
 (function(){
   // e-Fidel içinde açılınca sitenin açık/koyu temasına uyar
@@ -79,13 +106,76 @@
 
   var mk=function(tag,cls,text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e;};
   var shuffle=function(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;} return a;};
+
+  /* ---- Site ile ortak kayıt: altyazı tercihleri ve Kelimelerim ---- */
+  var load=function(k,d){try{var v=localStorage.getItem('efidel:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}};
+  var save=function(k,v){try{localStorage.setItem('efidel:'+k,JSON.stringify(v));}catch(e){}};
+  var pref=load('subPrefs',{en:true,tr:true,hl:true,size:24,pos:'over',autopause:false});
+  (function(){
+    var T=document.getElementById('tools'), R=document.documentElement;
+    [['tr','Türkçe','notr'],['hl','Kelime vurgusu','nohl']].forEach(function(o){
+      var b=mk('button','chip',o[1]), set=function(){b.setAttribute('aria-pressed',String(!!pref[o[0]])); R.classList.toggle(o[2],!pref[o[0]]);};
+      b.onclick=function(){pref[o[0]]=!pref[o[0]]; save('subPrefs',pref); set();}; set(); T.appendChild(b); });
+    T.appendChild(mk('span','','Bilmediğin kelimeye dokun, sözlük açılsın.'));
+  })();
+
+  /* ---- Mini sözlük ---- */
+  var DICT=window.EFIDEL_DICT||{}, CONTR=window.EFIDEL_CONTRACTIONS||{};
+  var IRR={is:'be',am:'be',are:'be',was:'be',were:'be',does:'do',did:'do',has:'have',had:'have',went:'go',met:'meet',found:'find'};
+  function lookup(raw){
+    var w=raw.toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-zçğıöşü0-9]+|[^a-zçğıöşü0-9]+$/g,''), c=[w];
+    if(IRR[w])c.push(IRR[w]); if(/'s$/.test(w))c.push(w.slice(0,-2)); if(/ies$/.test(w))c.push(w.slice(0,-3)+'y'); if(/es$/.test(w))c.push(w.slice(0,-2)); if(/s$/.test(w))c.push(w.slice(0,-1));
+    if(/ing$/.test(w))c.push(w.slice(0,-3),w.slice(0,-3)+'e',w.slice(0,-4)); if(/ed$/.test(w))c.push(w.slice(0,-2),w.slice(0,-1));
+    for(var i=0;i<c.length;i++) if(Object.prototype.hasOwnProperty.call(DICT,c[i])) return {w:w,key:c[i],e:DICT[c[i]],k:CONTR[w]};
+    return {w:w,key:w,e:null,k:CONTR[w]};
+  }
+  var closeDict=function(){var p=document.getElementById('dict'); if(p)p.remove();};
+  function openDict(at,word,context,jump){
+    closeDict(); if(yt&&yt.pauseVideo)yt.pauseVideo(); hush();
+    var r=lookup(word), d=mk('div','dict'); d.id='dict'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Mini sözlük');
+    var x=mk('button','x','×'); x.setAttribute('aria-label','Kapat'); x.onclick=function(){closeDict(); if(at.focus)at.focus({preventScroll:true});}; d.appendChild(x);
+    var head=mk('div','wd',r.e?r.key:r.w); head.appendChild(sayBtn(function(){speakText(r.e?r.key:r.w);})); d.appendChild(head);
+    if(r.k)d.appendChild(mk('div','pos',r.w+' = '+r.k));
+    if(r.e){ d.appendChild(mk('div','pos',r.e[0])); d.appendChild(mk('div','mean',r.e[1]));
+      if(r.e[2]){var ex=mk('div','ex',r.e[2]); ex.appendChild(mk('br')); ex.appendChild(mk('span','',r.e[3]||'')); d.appendChild(ex);} }
+    else if(!r.k) d.appendChild(mk('div','mean',/^[A-ZÇĞİÖŞÜ]/.test(word)?'Özel ad (kişi ya da yer)':'Bu kelime sözlükte henüz yok.'));
+    var bar=mk('div','bar');
+    if(r.e){ var s=mk('button','btn main','Kelimelerime ekle'); s.onclick=function(){var ws=load('words',[]); if(!ws.some(function(q){return q.word===r.key;})){ws.push({word:r.key,tr:r.e[1],pos:r.e[0],context:context||r.e[2]||''}); save('words',ws);} s.textContent='✓ Kaydedildi'; s.disabled=true;}; bar.appendChild(s); }
+    if(jump!=null){ var j=mk('button','btn','Videoda dinle'); j.onclick=function(){closeDict(); if(yt&&yt.seekTo){yt.seekTo(Math.max(0,jump-2),true); yt.playVideo();}}; bar.appendChild(j); }
+    if(bar.childNodes.length)d.appendChild(bar);
+    document.body.appendChild(d);
+    var a=at.getBoundingClientRect(), H=document.querySelector('.wrap').getBoundingClientRect().bottom+scrollY, W=document.documentElement.clientWidth, top=a.bottom+scrollY+8;
+    if(top+d.offsetHeight>H) top=Math.max(8,a.top+scrollY-d.offsetHeight-8);
+    d.style.top=top+'px'; d.style.left=Math.max(12,Math.min(W-d.offsetWidth-12,a.left+a.width/2-d.offsetWidth/2))+'px';
+  }
+  document.addEventListener('click',function(e){ if(!e.target.closest('.dict,.w,.key'))closeDict(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape')closeDict(); });
+
+  /* ---- Tıklanabilir metin + kelime kelime vurgulu sesli okuma ---- */
+  function words(el,text){ text.split(' ').forEach(function(t,i){ if(i)el.appendChild(document.createTextNode(' ')); var s=mk('span','',t); if(/[a-zçğıöşü]/i.test(t))s.className='w'; else {el.appendChild(s);return;} s.onclick=function(e){e.stopPropagation(); openDict(s,t,text);}; el.appendChild(s); }); return el; }
+  var reading=null;
+  function hush(){ try{speechSynthesis.cancel();}catch(e){} if(reading){clearInterval(reading.t); reading.s.forEach(function(x){x.classList.remove('now');}); reading=null;} }
+  function speakText(text,spans){
+    hush(); if(!window.speechSynthesis)return;
+    var u=new SpeechSynthesisUtterance(text); u.lang='en-GB'; u.rate=.85;
+    if(spans){ var me=reading={s:spans,t:0}, starts=[],n=0,real=false; text.split(' ').forEach(function(t){starts.push(n); n+=t.length+1;});
+      var on=function(k){spans.forEach(function(x,i){x.classList.toggle('now',i===k);});};
+      u.onboundary=function(e){ if(reading!==me||(e.name&&e.name!=='word'))return; real=true; var k=0; while(k+1<starts.length&&starts[k+1]<=e.charIndex)k++; on(k); };
+      u.onstart=function(){ var t0=Date.now(); me.t=setInterval(function(){ if(real){clearInterval(me.t);return;} var c=(Date.now()-t0)*.0125,k=0; if(c<4)return; while(k+1<starts.length&&starts[k+1]<=c)k++; on(k); },60); };
+      u.onend=u.onerror=function(){ if(reading===me)hush(); }; }
+    speechSynthesis.speak(u);
+  }
+  function sayBtn(fn){ var b=mk('button','say','🔊'); b.setAttribute('aria-label','Dinle'); b.title='Dinle'; b.onclick=function(e){e.stopPropagation(); fn();}; return b; }
+  function readable(el,text){ var sp=mk('span'); words(sp,text); el.appendChild(sp); el.appendChild(sayBtn(function(){speakText(text,[].slice.call(sp.children));})); return el; }
+  var yt=null, ytTimer=null;
+
   var steps=[['Watch',watch],['Chat',chat],['Friends',friends],['Sentences',sentences],['Speak',speak]];
 
   function drawNav(){
     nav.textContent='';
     steps.forEach(function(s,i){var b=mk('button',done[i]?'done':'',(i+1)+'. '+s[0]); if(i===cur)b.setAttribute('aria-current','step'); b.onclick=function(){go(i);}; nav.appendChild(b);});
   }
-  function go(i){ clearInterval(timer); cur=i; panel.textContent=''; drawNav(); steps[i][1](); }
+  function go(i){ clearInterval(timer); clearInterval(ytTimer); yt=null; hush(); closeDict(); cur=i; panel.textContent=''; drawNav(); steps[i][1](); }
   function finish(text){
     if(!done[cur]){ done[cur]=1; try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){} drawNav(); }
     var bar=mk('div','bar'); bar.appendChild(mk('strong','',text));
@@ -93,7 +183,7 @@
     var a=mk('button','btn','Play again'); a.onclick=function(){go(cur);}; bar.appendChild(a);
     panel.appendChild(bar);
   }
-  function head(t,todo,tr){ panel.appendChild(mk('h2','',t)); var ol=mk('ol','todo'); todo.forEach(function(x){ol.appendChild(mk('li','',x));}); panel.appendChild(ol); var p=mk('p','tr',tr); p.lang='tr'; panel.appendChild(p); }
+  function head(t,todo,tr){ panel.appendChild(mk('h2','',t)); var ol=mk('ol','todo'); todo.forEach(function(x){ol.appendChild(words(mk('li'),x));}); panel.appendChild(ol); var p=mk('p','tr',tr); p.lang='tr'; panel.appendChild(p); }
 
   /* Seçenekli soru: options[0] doğru cevap. Yanlışta tekrar denenir. */
   function ask(box,options,opt){
@@ -115,7 +205,7 @@
   function watch(){
     head('Watch and answer',['Watch the video. Stop at 1:30.','Read the five questions.','Tap the correct answers.'],'Videoyu 1:30\'a kadar izle, soruları oku, doğru cevaba dokun. Yanlış olursa tekrar dene.');
     var f=mk('iframe','video'); f.title='Meeting people, British Council LearnEnglish Teens'; f.allow='fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen=true;
-    f.referrerPolicy='strict-origin-when-cross-origin'; f.src='https://www.youtube-nocookie.com/embed/Ln5qotRMJvI?end=90&rel=0'; panel.appendChild(f);
+    f.referrerPolicy='strict-origin-when-cross-origin'; f.src='https://www.youtube-nocookie.com/embed/Ln5qotRMJvI?end=90&rel=0&enablejsapi=1'+(/^http/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):''); panel.appendChild(f); guide(f);
     var l=mk('p','vlink'), a=mk('a','','Open the video on YouTube'); a.href='https://www.youtube.com/watch?v=Ln5qotRMJvI'; a.target='_blank'; a.rel='noopener';
     l.appendChild(a); l.appendChild(document.createTextNode(' (watch until 1:30). Video: British Council, LearnEnglish Teens')); panel.appendChild(l);
     var Q=[
@@ -125,7 +215,24 @@
       ['How old is Makayla?',['15','14','16']],
       ['How does Gemma help her?',['They go and ask a teacher.','She shows her the canteen.','She draws a map.']]
     ], n=0, right=0;
-    Q.forEach(function(q){ var d=mk('div','q'); d.appendChild(mk('h3','',q[0])); ask(d,q[1],function(first){ n++; if(first)right++; if(n===Q.length)finish(right+' of 5 right the first time'); }); panel.appendChild(d); });
+    Q.forEach(function(q){ var d=mk('div','q'); d.appendChild(words(mk('h3'),q[0])); ask(d,q[1],function(first){ n++; if(first)right++; if(n===Q.length)finish(right+' of 5 right the first time'); }); panel.appendChild(d); });
+  }
+
+  /* Video eşlikçisi: sahne özeti (kendi cümlelerimiz) ve duyulduğu anda parlayan anahtar kelimeler */
+  var SCENE=[[0,'Today is the first day at a new school.','Bugün yeni bir okulda ilk gün.'],[17,'Gemma sees a girl in the corridor. She wants to help.','Gemma koridorda bir kız görüyor. Yardım etmek istiyor.'],[27,'The girls talk about their names.','Kızlar adları hakkında konuşuyor.'],[41,'Now they talk about school and age.','Şimdi okul ve yaş hakkında konuşuyorlar.'],[53,'They talk about their classes.','Sınıfları hakkında konuşuyorlar.'],[61,'The new girl is worried. Gemma is very kind.','Yeni kız endişeli. Gemma çok nazik.'],[75,'What do they do next? Answer the questions.','Sonra ne yapıyorlar? Soruları cevapla.']];
+  var KEYS=[['lost',20.5],['new',23.5],['school',24.5],['name',27.5],['cool',30.5],['spell',32.5],['year',41.5],['birthday',50.8],['class',53.3],['late',62.1],['worry',63.1],['teacher',67.8],['thanks',71.7]];
+  function guide(frame){
+    var sub=mk('div','sub'), line=mk('div'), tr=mk('div','trl'), at=-1; tr.lang='tr'; sub.appendChild(line); sub.appendChild(tr); panel.appendChild(sub);
+    var show=function(i){ if(i===at)return; at=i; line.textContent=''; words(line,SCENE[i][1]); tr.textContent=SCENE[i][2]; }; show(0);
+    panel.appendChild(words(mk('strong'),'Listen for these words:'));
+    var box=mk('div','keys'), K=KEYS.map(function(k){var b=mk('button','key',k[0]); b.onclick=function(){openDict(b,k[0],'',k[1]);}; box.appendChild(b); return b;}); panel.appendChild(box);
+    var bar=mk('div','keys'); panel.appendChild(bar);
+    var ready=function(){ if(!frame.isConnected)return; var p=new YT.Player(frame,{events:{onReady:function(){ if(!frame.isConnected)return; yt=p;
+      var slow=mk('button','chip','Yavaş oynat'); slow.setAttribute('aria-pressed','false'); slow.onclick=function(){var s=slow.getAttribute('aria-pressed')!=='true'; slow.setAttribute('aria-pressed',String(s)); p.setPlaybackRate(s?.75:1);};
+      var back=mk('button','chip','5 saniye geri'); back.onclick=function(){p.seekTo(Math.max(0,p.getCurrentTime()-5),true);}; bar.lang='tr'; bar.appendChild(back); bar.appendChild(slow);
+      clearInterval(ytTimer); ytTimer=setInterval(function(){ if(!p.getCurrentTime)return; var t=p.getCurrentTime()||0,i=0; if(t>=90&&p.getPlayerState()===1)p.pauseVideo(); while(i+1<SCENE.length&&t>=SCENE[i+1][0])i++; show(i);
+        K.forEach(function(b,j){b.classList.toggle('now',t>=KEYS[j][1]&&t<KEYS[j][1]+1.8);}); },120); }}}); };
+    if(window.YT&&YT.Player)ready(); else { var old=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=function(){if(old)old(); ready();}; if(!document.getElementById('ytapi')){var sc=mk('script'); sc.id='ytapi'; sc.src='https://www.youtube.com/iframe_api'; document.head.appendChild(sc);} }
   }
 
   /* 2 — CHAT */
@@ -141,7 +248,8 @@
       ["Sounds amazing! Look, this is your class.",[['Thanks a lot, Ela!'],["You're welcome.",'Ela helped you. What do you say to her?'],["I'm Sam.",'She knows your name. Thank her!']]]
     ], i=0, right=0, log=mk('div','chat'), box=mk('div','opts'); log.setAttribute('aria-live','polite');
     panel.appendChild(log); panel.appendChild(box);
-    var say=function(who,t){var m=mk('div','msg'+(who==='You'?' me':'')); m.appendChild(mk('b','',who)); m.appendChild(document.createTextNode(t)); log.appendChild(m);};
+    var TR=[['Merhaba! Her şey yolunda mı?','Pek değil. Yeniyim ve sınıfımı bulamıyorum.'],['Sana yardım edebilirim. Ben Ela. Adın ne?','Ben Sam. Tanıştığıma memnun oldum Ela.'],['Ben de memnun oldum! Nerelisin?','Polonyalıyım (Polonya\'danım).'],['Aa, Polonyalısın! Hangi dilleri konuşabiliyorsun?','Lehçe ve İngilizce konuşabiliyorum.'],['Polonya\'nın başkenti neresi?','Varşova.'],['Turistler orada ne yapabilir?','Eski şehri ziyaret edebilirler.'],['Kulağa harika geliyor! Bak, burası senin sınıfın.','Çok teşekkürler Ela!']];
+    var say=function(who,t){var m=mk('div','msg'+(who==='You'?' me':'')), q=mk('div','trl',TR[i][who==='You'?1:0]); q.lang='tr'; m.appendChild(mk('b','',who)); readable(m,t); m.appendChild(q); log.appendChild(m);};
     (function turn(){
       say('Ela',T[i][0]); box.textContent='';
       ask(box,T[i][1],function(first){ if(first)right++; say('You',T[i][1][0][0]); i++; if(i<T.length)turn(); else { box.remove(); finish('You found your class! '+right+' of 7 right the first time'); } });
@@ -162,9 +270,9 @@
     var i=0,right=0,box=mk('div'); panel.appendChild(box);
     (function next(){
       var f=F[i],n=0; box.textContent=''; box.appendChild(mk('p','count','Friend '+(i+1)+' of 6'));
-      var fr=mk('div','friend'),av=mk('div','av',f.n[0]); av.style.background=f.h; av.setAttribute('aria-hidden','true'); fr.appendChild(av); fr.appendChild(mk('p','',"Hi, I'm "+f.n+". I'm from "+f.c+".")); box.appendChild(fr);
+      var fr=mk('div','friend'),av=mk('div','av',f.n[0]); av.style.background=f.h; av.setAttribute('aria-hidden','true'); fr.appendChild(av); fr.appendChild(readable(mk('p'),"Hi, I'm "+f.n+". I'm from "+f.c+".")); box.appendChild(fr);
       [['a',f.n+' is …'],['k','The capital of '+f.c+' is …'],['v','In '+f.c+', tourists can …']].forEach(function(r){
-        var d=mk('div','q'); d.appendChild(mk('h3','',r[1]));
+        var d=mk('div','q'); d.appendChild(words(mk('h3'),r[1]));
         var others=shuffle(F.filter(function(x){return x!==f;})).slice(0,2).map(function(x){return x[r[0]];});
         ask(d,[f[r[0]]].concat(others),function(first){ if(first)right++; if(++n===3){ i++;
           if(i<F.length){ var b=mk('button','btn main','Next friend'); b.onclick=function(){next(); panel.scrollIntoView({block:'nearest'});}; box.appendChild(b); } else finish(right+' of 18 right the first time'); } });
@@ -192,7 +300,7 @@
       var draw=function(){ line.textContent=''; picked.forEach(function(x,k){var b=mk('button','opt',x.w); b.onclick=function(){picked.splice(k,1); fb.textContent=''; draw();}; line.appendChild(b);}); line.appendChild(mk('b','',end));
         pool.textContent=''; bank.forEach(function(w,id){ if(picked.some(function(p){return p.id===id;}))return; var b=mk('button','opt',w); b.onclick=function(){picked.push({w:w,id:id}); draw(); if(picked.length===words.length)check();}; pool.appendChild(b); }); };
       var check=function(){ var s=picked.map(function(p){return p.w;}).join(' ')+end;
-        if(S[i].indexOf(s)>-1){ if(first)right++; line.classList.add('ok'); line.querySelectorAll('button').forEach(function(b){b.disabled=true;}); fb.className='fb ok'; fb.textContent='Correct! Now say it aloud.'; i++;
+        if(S[i].indexOf(s)>-1){ if(first)right++; line.classList.add('ok'); line.querySelectorAll('button').forEach(function(b){b.disabled=true;}); fb.className='fb ok'; fb.textContent='Correct! Listen, then say it aloud.'; box.appendChild(readable(mk('p','again'),s)); i++;
           if(i<S.length){var b=mk('button','btn main','Next sentence'); b.onclick=next; box.appendChild(b); b.focus({preventScroll:true});} else finish(right+' of 6 right the first time');
         } else { first=false; fb.className='fb bad'; fb.textContent='Not quite. Tap a word to take it back.'; } };
       box.appendChild(line); box.appendChild(pool); box.appendChild(fb); draw();
@@ -206,7 +314,7 @@
     var k; do{k=Math.floor(Math.random()*F.length);}while(k===last); last=k; var f=F[k];
     var r=mk('div','roles'), A=mk('section','role'), B=mk('section','role'), show=false;
     var drawA=function(){ A.textContent=''; A.appendChild(mk('h3','','Student A: the new student'));
-      if(show){ var dl=mk('dl'); [['Name','your own name'],['Country',f.c],['Nationality',f.a],['Languages',f.l],['Capital',f.k],['Tourists can',f.v]].forEach(function(x){dl.appendChild(mk('dt','',x[0]));dl.appendChild(mk('dd','',x[1]));}); A.appendChild(dl); }
+      if(show){ var dl=mk('dl'); [['Name','your own name'],['Country',f.c],['Nationality',f.a],['Languages',f.l],['Capital',f.k],['Tourists can',f.v]].forEach(function(x){dl.appendChild(mk('dt','',x[0]));dl.appendChild(words(mk('dd'),x[1]));}); A.appendChild(dl); }
       else A.appendChild(mk('p','hidden','Your secret card is here. Use your own name.'));
       var b=mk('button','btn',show?'Hide my card':'Show my card'); b.style.marginTop='12px'; b.onclick=function(){show=!show;drawA();}; A.appendChild(b); };
     drawA();
