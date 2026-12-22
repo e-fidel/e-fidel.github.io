@@ -15,6 +15,7 @@
   h2{font-size:20px;line-height:1.3;margin:0 0 4px}
   p{margin:0}
   .tr{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .todo{margin:8px 0 10px;padding-left:24px} .todo li{padding:2px 0}
   button{font:inherit;color:inherit;cursor:pointer}
   button:focus-visible,a:focus-visible,iframe:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   a{color:var(--accent)}
@@ -92,7 +93,7 @@
     var a=mk('button','btn','Play again'); a.onclick=function(){go(cur);}; bar.appendChild(a);
     panel.appendChild(bar);
   }
-  function head(t,tr){ panel.appendChild(mk('h2','',t)); var p=mk('p','tr',tr); p.lang='tr'; panel.appendChild(p); }
+  function head(t,todo,tr){ panel.appendChild(mk('h2','',t)); var ol=mk('ol','todo'); todo.forEach(function(x){ol.appendChild(mk('li','',x));}); panel.appendChild(ol); var p=mk('p','tr',tr); p.lang='tr'; panel.appendChild(p); }
 
   /* Seçenekli soru: options[0] doğru cevap. Yanlışta tekrar denenir. */
   function ask(box,options,opt){
@@ -112,7 +113,7 @@
 
   /* 1 — WATCH */
   function watch(){
-    head('Watch the video. What happens on her first day?','Videoyu izle, sonra soruları cevapla. Yanlış yaparsan tekrar deneyebilirsin.');
+    head('Watch and answer',['Watch the video. Stop at 1:30.','Read the five questions.','Tap the correct answers.'],'Videoyu 1:30\'a kadar izle, soruları oku, doğru cevaba dokun. Yanlış olursa tekrar dene.');
     var f=mk('iframe','video'); f.title='Meeting people, British Council LearnEnglish Teens'; f.allow='fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen=true;
     f.referrerPolicy='strict-origin-when-cross-origin'; f.src='https://www.youtube-nocookie.com/embed/Ln5qotRMJvI?end=90&rel=0'; panel.appendChild(f);
     var l=mk('p','vlink'), a=mk('a','','Open the video on YouTube'); a.href='https://www.youtube.com/watch?v=Ln5qotRMJvI'; a.target='_blank'; a.rel='noopener';
@@ -129,7 +130,7 @@
 
   /* 2 — CHAT */
   function chat(){
-    head('Now you are the new student. Your name is Sam and you are from Poland.','Ela sana yardım etmek istiyor. En uygun cevabı seç ve sohbeti bitir.');
+    head('Chat with Ela',['You are Sam. You are from Poland. Today is your first day at school.','Read Ela\'s message.','Tap the best answer. Find your class!'],'Sen Polonyalı yeni öğrenci Sam\'sin. Ela\'nın mesajını oku, en uygun cevaba dokun ve sınıfını bul.');
     var T=[
       ['Hi! Is everything OK?',[["Not really. I'm new and I can't find my class."],['Yes, I can.','Ela asks if you are OK. Tell her your problem.'],["I'm from my class.",'Ela asks if you are OK. Tell her your problem.']]],
       ["I can help you. I'm Ela. What's your name?",[["I'm Sam. Nice to meet you, Ela."],["I'm fine, thanks.",'She asks your name.'],['My name Sam.','A word is missing: My name is …']]],
@@ -157,7 +158,7 @@
     {n:'Minsu',c:'South Korea',a:'Korean',l:'Korean and English',k:'Seoul',v:'relax on the beaches of the east coast',h:'#6a1b9a'}
   ];
   function friends(){
-    head('Meet the friends from the Digital Story. What do you remember?','Dijital hikâyedeki 6 arkadaşı hatırla: milliyeti, başkenti ve orada yapılabilecek şeyi seç.');
+    head('What do you remember?',['Watch Digital Story 1 first.','Read the friend\'s name and country.','Tap the correct nationality, capital city and tourist activity.','Tap "Next friend". There are six friends.'],'Önce Digital Story 1\'i izle. Her arkadaşın milliyetine, başkentine ve orada yapılabilecek şeye dokun.');
     var i=0,right=0,box=mk('div'); panel.appendChild(box);
     (function next(){
       var f=F[i],n=0; box.textContent=''; box.appendChild(mk('p','count','Friend '+(i+1)+' of 6'));
@@ -174,7 +175,7 @@
 
   /* 4 — SENTENCES */
   function sentences(){
-    head('Tap the words in the correct order.','Kelimelere sırayla dokunup cümleyi kur. Yanlış kelimeyi geri almak için üstüne dokun.');
+    head('Make sentences',['Tap the words in the correct order.','Wrong word? Tap it again to take it back.','Say the sentence aloud.'],'Kelimelere doğru sırayla dokun. Yanlış kelimeyi geri almak için ona tekrar dokun. Sonra cümleyi sesli söyle.');
     var S=[
       ['Odette is from Hungary.'],
       ['Ingrid can speak Norwegian and English.','Ingrid can speak English and Norwegian.'],
@@ -201,15 +202,15 @@
   /* 5 — SPEAK */
   var last=-1;
   function speak(){
-    head('Work in pairs. Student A is new. Student B helps.','Eşinle canlandır. A kartını B\'ye göstermez, B sorularla öğrenir ve işaretler. Sonra rolleri değiştirin.');
+    head('Talk to your partner',['Work in pairs. Student A is the new student. Student B is the helper.','Student A: tap "Show my card" and read it. Don\'t show it to B.','Student B: tap "Start 2 minutes". Ask questions and tick what you learn.','Tap "Swap roles, new card" and play again.'],'Eşli çalışın. A kartını açıp okur, B\'ye göstermez. B 2 dakikada sorular sorar ve öğrendiklerini işaretler. Sonra rolleri değiştirin.');
     var k; do{k=Math.floor(Math.random()*F.length);}while(k===last); last=k; var f=F[k];
     var r=mk('div','roles'), A=mk('section','role'), B=mk('section','role'), show=false;
     var drawA=function(){ A.textContent=''; A.appendChild(mk('h3','','Student A: the new student'));
       if(show){ var dl=mk('dl'); [['Name','your own name'],['Country',f.c],['Nationality',f.a],['Languages',f.l],['Capital',f.k],['Tourists can',f.v]].forEach(function(x){dl.appendChild(mk('dt','',x[0]));dl.appendChild(mk('dd','',x[1]));}); A.appendChild(dl); }
-      else A.appendChild(mk('p','hidden','You are lost on your first day. Your secret card is here.'));
+      else A.appendChild(mk('p','hidden','Your secret card is here. Use your own name.'));
       var b=mk('button','btn',show?'Hide my card':'Show my card'); b.style.marginTop='12px'; b.onclick=function(){show=!show;drawA();}; A.appendChild(b); };
     drawA();
-    B.appendChild(mk('h3','','Student B: the helper')); B.appendChild(mk('p','hidden','Say hello and offer help. Tick what you find out.'));
+    B.appendChild(mk('h3','','Student B: the helper')); B.appendChild(mk('p','hidden','Ask about these five things:'));
     ['name','country and nationality','languages','the capital city','what tourists can do there'].forEach(function(t){var l=mk('label'),c=mk('input'); c.type='checkbox'; c.onchange=function(){ if(!fin&&B.querySelectorAll('input:checked').length===5){fin=true; end();} }; l.appendChild(c); l.appendChild(document.createTextNode(t)); B.appendChild(l);});
     var fin=false; r.appendChild(A); r.appendChild(B); panel.appendChild(r);
     var bar=mk('div','bar'), t=mk('span','time','2:00'), left=120, s=mk('button','btn main','Start 2 minutes'), n=mk('button','btn','Swap roles, new card');
