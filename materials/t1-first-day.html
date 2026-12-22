@@ -66,16 +66,21 @@
   .notr .tr,.notr .trl{display:none}
   .w{cursor:pointer;border-radius:5px;padding:0 1px}
   .w:hover{text-decoration:underline;text-underline-offset:4px}
-  .w.now,.key.now{background:#ffd60a;color:#111}
+  .w.now{background:#ffd60a;color:#111}
   .nohl .w.now{background:none;color:inherit}
-  .nohl .key.now{background:var(--soft);color:inherit}
   .trl{color:var(--muted);font-size:14px;margin-top:2px}
   .say{min-width:40px;min-height:40px;border:0;background:none;font-size:18px;border-radius:10px;vertical-align:middle}
   .say:hover{background:var(--line)}
-  .sub{margin:10px 0;padding:14px 16px;border-radius:12px;background:#0b0d12;color:#fff;text-align:center;font-weight:600;font-size:19px;min-height:84px;display:flex;flex-direction:column;justify-content:center}
+  .sub{margin:10px 0;padding:14px 16px;border-radius:12px;background:#0b0d12;color:#fff;text-align:center;font-weight:600;font-size:19px;min-height:96px;display:flex;flex-direction:column;justify-content:center}
   .sub .trl{color:#cfe3ff;font-weight:500;font-size:15px}
   .keys{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
-  .key{min-height:40px;padding:6px 14px;border:2px solid var(--line);border-radius:10px;background:var(--soft);font-weight:600}
+  .sub{font-size:24px;line-height:1.45}
+  .sub .fut{color:#ffffffb3} .sub .past{color:#fff} .sub .spk{color:#8ab4ff;font-size:.8em}
+  .nohl .sub .w{color:#fff}
+  .script{max-height:230px;overflow:auto;background:var(--soft);border-radius:12px;padding:6px;margin-bottom:14px}
+  .cue{display:block;width:100%;min-height:40px;padding:6px 12px;border:0;border-radius:8px;background:none;text-align:left}
+  .cue:hover{background:var(--line)} .cue.on{background:var(--accent-soft)}
+  .role .field{display:block;margin-top:12px;cursor:default;font-weight:600} .field textarea{display:block;width:100%;height:150px;margin-top:4px;padding:10px;font:inherit;font-weight:400;color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:10px}
   .dict{position:absolute;z-index:9;width:min(340px,calc(100vw - 24px));background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:16px}
   .dict .wd{font-size:23px;font-weight:700;padding-right:36px}
   .dict .pos{font-size:13px;color:var(--muted)}
@@ -95,6 +100,7 @@
   <main class="panel" id="panel"></main>
 </div>
 <script src="../data/dictionary.js"></script>
+<script src="../subtitles/t1-first-day.js"></script>
 <script>
 (function(){
   // e-Fidel içinde açılınca sitenin açık/koyu temasına uyar
@@ -130,7 +136,7 @@
     return {w:w,key:w,e:null,k:CONTR[w]};
   }
   var closeDict=function(){var p=document.getElementById('dict'); if(p)p.remove();};
-  function openDict(at,word,context,jump){
+  function openDict(at,word,context){
     closeDict(); if(yt&&yt.pauseVideo)yt.pauseVideo(); hush();
     var r=lookup(word), d=mk('div','dict'); d.id='dict'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Mini sözlük');
     var x=mk('button','x','×'); x.setAttribute('aria-label','Kapat'); x.onclick=function(){closeDict(); if(at.focus)at.focus({preventScroll:true});}; d.appendChild(x);
@@ -141,14 +147,13 @@
     else if(!r.k) d.appendChild(mk('div','mean',/^[A-ZÇĞİÖŞÜ]/.test(word)?'Özel ad (kişi ya da yer)':'Bu kelime sözlükte henüz yok.'));
     var bar=mk('div','bar');
     if(r.e){ var s=mk('button','btn main','Kelimelerime ekle'); s.onclick=function(){var ws=load('words',[]); if(!ws.some(function(q){return q.word===r.key;})){ws.push({word:r.key,tr:r.e[1],pos:r.e[0],context:context||r.e[2]||''}); save('words',ws);} s.textContent='✓ Kaydedildi'; s.disabled=true;}; bar.appendChild(s); }
-    if(jump!=null){ var j=mk('button','btn','Videoda dinle'); j.onclick=function(){closeDict(); if(yt&&yt.seekTo){yt.seekTo(Math.max(0,jump-2),true); yt.playVideo();}}; bar.appendChild(j); }
     if(bar.childNodes.length)d.appendChild(bar);
     document.body.appendChild(d);
     var a=at.getBoundingClientRect(), H=document.querySelector('.wrap').getBoundingClientRect().bottom+scrollY, W=document.documentElement.clientWidth, top=a.bottom+scrollY+8;
     if(top+d.offsetHeight>H) top=Math.max(8,a.top+scrollY-d.offsetHeight-8);
     d.style.top=top+'px'; d.style.left=Math.max(12,Math.min(W-d.offsetWidth-12,a.left+a.width/2-d.offsetWidth/2))+'px';
   }
-  document.addEventListener('click',function(e){ if(!e.target.closest('.dict,.w,.key'))closeDict(); });
+  document.addEventListener('click',function(e){ if(!e.target.closest('.dict,.w'))closeDict(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape')closeDict(); });
 
   /* ---- Tıklanabilir metin + kelime kelime vurgulu sesli okuma ---- */
@@ -204,8 +209,9 @@
   /* 1 — WATCH */
   function watch(){
     head('Watch and answer',['Watch the video. Stop at 1:30.','Read the five questions.','Tap the correct answers.'],'Videoyu 1:30\'a kadar izle, soruları oku, doğru cevaba dokun. Yanlış olursa tekrar dene.');
+    var cues=getSubs(); if(location.hash==='#altyazi')subTool();
     var f=mk('iframe','video'); f.title='Meeting people, British Council LearnEnglish Teens'; f.allow='fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen=true;
-    f.referrerPolicy='strict-origin-when-cross-origin'; f.src='https://www.youtube-nocookie.com/embed/Ln5qotRMJvI?end=90&rel=0&enablejsapi=1'+(/^http/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):''); panel.appendChild(f); guide(f);
+    f.referrerPolicy='strict-origin-when-cross-origin'; f.src='https://www.youtube-nocookie.com/embed/Ln5qotRMJvI?end=90&rel=0&enablejsapi=1'+(cues.length?'':'&cc_load_policy=1&cc_lang_pref=en')+(/^http/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):''); panel.appendChild(f); guide(f,cues);
     var l=mk('p','vlink'), a=mk('a','','Open the video on YouTube'); a.href='https://www.youtube.com/watch?v=Ln5qotRMJvI'; a.target='_blank'; a.rel='noopener';
     l.appendChild(a); l.appendChild(document.createTextNode(' (watch until 1:30). Video: British Council, LearnEnglish Teens')); panel.appendChild(l);
     var Q=[
@@ -218,21 +224,50 @@
     Q.forEach(function(q){ var d=mk('div','q'); d.appendChild(words(mk('h3'),q[0])); ask(d,q[1],function(first){ n++; if(first)right++; if(n===Q.length)finish(right+' of 5 right the first time'); }); panel.appendChild(d); });
   }
 
-  /* Video eşlikçisi: sahne özeti (kendi cümlelerimiz) ve duyulduğu anda parlayan anahtar kelimeler */
-  var SCENE=[[0,'Today is the first day at a new school.','Bugün yeni bir okulda ilk gün.'],[17,'Gemma sees a girl in the corridor. She wants to help.','Gemma koridorda bir kız görüyor. Yardım etmek istiyor.'],[27,'The girls talk about their names.','Kızlar adları hakkında konuşuyor.'],[41,'Now they talk about school and age.','Şimdi okul ve yaş hakkında konuşuyorlar.'],[53,'They talk about their classes.','Sınıfları hakkında konuşuyorlar.'],[61,'The new girl is worried. Gemma is very kind.','Yeni kız endişeli. Gemma çok nazik.'],[75,'What do they do next? Answer the questions.','Sonra ne yapıyorlar? Soruları cevapla.']];
-  var KEYS=[['lost',20.5],['new',23.5],['school',24.5],['name',27.5],['cool',30.5],['spell',32.5],['year',41.5],['birthday',50.8],['class',53.3],['late',62.1],['worry',63.1],['teacher',67.8],['thanks',71.7]];
-  function guide(frame){
-    var sub=mk('div','sub'), line=mk('div'), tr=mk('div','trl'), at=-1; tr.lang='tr'; sub.appendChild(line); sub.appendChild(tr); panel.appendChild(sub);
-    var show=function(i){ if(i===at)return; at=i; line.textContent=''; words(line,SCENE[i][1]); tr.textContent=SCENE[i][2]; }; show(0);
-    panel.appendChild(words(mk('strong'),'Listen for these words:'));
-    var box=mk('div','keys'), K=KEYS.map(function(k){var b=mk('button','key',k[0]); b.onclick=function(){openDict(b,k[0],'',k[1]);}; box.appendChild(b); return b;}); panel.appendChild(box);
-    var bar=mk('div','keys'); panel.appendChild(bar);
-    var ready=function(){ if(!frame.isConnected)return; var p=new YT.Player(frame,{events:{onReady:function(){ if(!frame.isConnected)return; yt=p;
-      var slow=mk('button','chip','Yavaş oynat'); slow.setAttribute('aria-pressed','false'); slow.onclick=function(){var s=slow.getAttribute('aria-pressed')!=='true'; slow.setAttribute('aria-pressed',String(s)); p.setPlaybackRate(s?.75:1);};
-      var back=mk('button','chip','5 saniye geri'); back.onclick=function(){p.seekTo(Math.max(0,p.getCurrentTime()-5),true);}; bar.lang='tr'; bar.appendChild(back); bar.appendChild(slow);
-      clearInterval(ytTimer); ytTimer=setInterval(function(){ if(!p.getCurrentTime)return; var t=p.getCurrentTime()||0,i=0; if(t>=90&&p.getPlayerState()===1)p.pauseVideo(); while(i+1<SCENE.length&&t>=SCENE[i+1][0])i++; show(i);
-        K.forEach(function(b,j){b.classList.toggle('now',t>=KEYS[j][1]&&t<KEYS[j][1]+1.8);}); },120); }}}); };
+  /* Video altyazısı: Digital Story oynatıcısıyla aynı düzen. Metin EFIDEL_SUBS["t1-first-day"] dosyasından ya da bu tarayıcıdaki taslaktan gelir. */
+  var SUB='t1-first-day';
+  /* Diyaloğun 19 satırı için ölçülmüş zamanlar: bitiş + her kelimenin başlangıcı (saniye) */
+  var CLOCK=[[16.3,15.4],[17.6,16.9],[21,17.7,17.95,18.2,19.2,19.6,20.2],[26.3,21.2,22.2,23,23.2,23.5,23.8,24.1,24.7,25,25.3,25.6],[28.5,26.4,26.9,27.2],[29.5,28.9],[35.2,29.6,30.1,30.4,31,31.8,32.1,32.3,32.6,32.8,33.3,33.6,33.9,34.1,34.3,34.5],[38.1,35.3,35.9,36.4,37.1,37.4,37.8],[43,38.2,38.6,39.2,39.6,39.9,40.3,41.2,41.5,41.8,42,42.2],[44.8,43.1,43.4,43.7,44],[48.4,44.9,45,45.2,46.1,46.6,47.3],[52.2,48.6,49.2,49.6,50.4,50.8,51.3,51.7],[55.1,52.3,52.6,53.3,53.6,53.9,54.1,54.3],[58.3,55.2,55.5,55.9,56.4,57,57.3,57.7,58,58.2],[60.2,58.4,58.6,58.8],[62.8,60.4,60.9,61.6,62],[70.2,63,63.4,64,64.3,64.6,65.3,65.9,66.2,66.4,66.9,67.1,67.4,67.7,68,68.2,68.6,68.8,69],[72.9,70.5,71,71.6,72,72.3],[76,73,73.4,74,74.3,74.6,75]];
+  function getSubs(){ var d=load('subs:'+SUB,null), f=(window.EFIDEL_SUBS||{})[SUB]; return (d&&d.cues&&d.cues.length?d.cues:f&&f.cues)||[]; }
+  var toks=function(t){return t.trim().split(/\s+/);};
+  function starts(c){ var T=toks(c.en); if(c.words&&c.words.length===T.length)return c.words;
+    var n=T.map(function(t){return Math.max(1,(t.toLowerCase().match(/[aeiouy]+/g)||[]).length)+.35+(/[.!?,]$/.test(t)?.8:0);}), sum=n.reduce(function(a,b){return a+b;},0), a=0;
+    return n.map(function(x){var v=c.start+(c.end-c.start)*.92*a/sum; a+=x; return v;}); }
+  function guide(frame,cues){
+    var box=mk('div','sub'), bar=mk('div','keys'), list=mk('div','script'), at=-2, W=[], spans=[], p=null; bar.lang='tr';
+    if(cues.length){ panel.appendChild(box); }
+    panel.appendChild(bar);
+    if(cues.length){ cues.forEach(function(c){ var b=mk('button','cue'); if(c.speaker)b.appendChild(mk('b','',c.speaker+': ')); b.appendChild(document.createTextNode(c.en)); b.onclick=function(){if(p){p.seekTo(c.start,true);p.playVideo();}}; list.appendChild(b); }); panel.appendChild(list); }
+    var show=function(i){ if(i===at)return; at=i; box.textContent=''; spans=[]; [].forEach.call(list.children,function(b,k){b.classList.toggle('on',k===i);}); if(i<0)return;
+      var c=cues[i], l=mk('div'); if(c.speaker)l.appendChild(mk('span','spk',c.speaker+': ')); W=starts(c);
+      toks(c.en).forEach(function(t,k){ if(k)l.appendChild(document.createTextNode(' ')); var x=mk('span','w',t); x.onclick=function(e){e.stopPropagation(); openDict(x,t,c.en);}; l.appendChild(x); spans.push(x); });
+      box.appendChild(l); if(c.tr){var q=mk('div','trl',c.tr); q.lang='tr'; box.appendChild(q);}
+      var on=list.children[i]; if(on)list.scrollTop=on.offsetTop-list.offsetTop-list.clientHeight/2+on.offsetHeight/2; };
+    var ready=function(){ if(!frame.isConnected)return; var q=new YT.Player(frame,{events:{onReady:function(){ if(!frame.isConnected)return; yt=p=q;
+      var slow=mk('button','chip','Yavaş oynat'), back=mk('button','chip','5 saniye geri'); slow.setAttribute('aria-pressed','false');
+      slow.onclick=function(){var v=slow.getAttribute('aria-pressed')!=='true'; slow.setAttribute('aria-pressed',String(v)); p.setPlaybackRate(v?.75:1);};
+      back.onclick=function(){p.seekTo(Math.max(0,p.getCurrentTime()-5),true);}; bar.appendChild(back); bar.appendChild(slow);
+      var base=0,seen=0; clearInterval(ytTimer); ytTimer=setInterval(function(){ var t=p.getCurrentTime()||0, play=p.getPlayerState()===1, now=Date.now();
+        if(t!==base){base=t;seen=now;} if(play)t+=Math.min(.6,(now-seen)/1000)*(p.getPlaybackRate()||1);
+        if(t>=90&&play)p.pauseVideo(); if(!cues.length)return;
+        var i=-1; cues.forEach(function(c,k){if(t>=c.start&&t<c.end)i=k;}); show(i);
+        var k=-1; W.forEach(function(x,n){if(t>=x)k=n;}); spans.forEach(function(x,n){x.className='w '+(n<k?'past':n===k?'now':'fut');}); },60); }}}); };
     if(window.YT&&YT.Player)ready(); else { var old=window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady=function(){if(old)old(); ready();}; if(!document.getElementById('ytapi')){var sc=mk('script'); sc.id='ytapi'; sc.src='https://www.youtube.com/iframe_api'; document.head.appendChild(sc);} }
+  }
+
+  /* Öğretmen aracı (…/materials/t1-first-day.html#altyazi): metni yapıştır, hazır zamanlarla eşleşsin */
+  function subTool(){
+    var d=mk('div','role'), en=mk('textarea'), tr=mk('textarea'), msg=mk('p','fb'), bar=mk('div','bar'); d.lang='tr'; d.style.marginBottom='16px'; msg.setAttribute('role','status');
+    d.appendChild(mk('h3','','Altyazı ekle')); var how=mk('p','','British Council sayfasındaki "Transcript" metnini kopyalayıp ilk kutuya yapıştır. Zamanlar hazır, 19 satır kendiliğinden eşleşir. Metin yalnız bu tarayıcıda kalır. Herkese yayınlamak için British Council\'dan yazılı izin gerekir. '), a=mk('a','','Metnin sayfası'); a.href='https://learnenglishteens.britishcouncil.org/skills/speaking/a1-speaking/meeting-people'; a.target='_blank'; a.rel='noopener'; how.appendChild(a); d.appendChild(how);
+    [[en,'İngilizce diyalog'],[tr,'Türkçesi (isteğe bağlı, aynı sırayla 19 satır)']].forEach(function(x){var l=mk('label','field',x[1]); l.appendChild(x[0]); d.appendChild(l);});
+    var build=function(){ var L=[]; en.value.split('\n').some(function(l){var m=l.trim().match(/^([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*:\s*(.+)$/); if(m)L.push([m[1],m[2].trim()]); return L.length===CLOCK.length;});
+      if(L.length!==CLOCK.length){msg.className='fb bad'; msg.textContent='19 satır gerekiyor, '+L.length+' satır bulundu. Her satır "Ad: cümle" biçiminde olmalı.'; return null;}
+      var T=tr.value.split('\n').map(function(x){return x.trim().replace(/^[A-Za-zÇĞİÖŞÜçğıöşü]+\s*:\s*/,'');}).filter(Boolean);
+      return L.map(function(l,i){var o={start:CLOCK[i][1],end:CLOCK[i][0],speaker:l[0],en:l[1]}; if(T.length===L.length)o.tr=T[i]; if(toks(l[1]).length===CLOCK[i].length-1)o.words=CLOCK[i].slice(1); return o;}); };
+    var see=mk('button','btn main','Bu tarayıcıda dene'), dl=mk('button','btn','Dosyayı indir');
+    see.onclick=function(){var c=build(); if(c){save('subs:'+SUB,{cues:c,glossary:{}}); go(0);}};
+    dl.onclick=function(){var c=build(); if(!c)return; var x=mk('a'); x.href=URL.createObjectURL(new Blob(['window.EFIDEL_SUBS = window.EFIDEL_SUBS || {};\nwindow.EFIDEL_SUBS["'+SUB+'"] = '+JSON.stringify({cues:c,glossary:{}},null,1)+';\n'],{type:'text/javascript'})); x.download=SUB+'.js'; document.body.appendChild(x); x.click(); x.remove(); msg.className='fb ok'; msg.textContent='İndirildi: '+SUB+'.js';};
+    bar.appendChild(see); bar.appendChild(dl); d.appendChild(bar); d.appendChild(msg); panel.appendChild(d);
   }
 
   /* 2 — CHAT */
